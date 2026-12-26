@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-24T08:43:10.920Z",
+  "realHttpAndMongo": true,
+  "checks": [
+    "Settings defaults, strict validation, persistence after login, account isolation",
+    "Real budget thresholds 80%/110%, dedup under concurrent polling, read/delete ownership, tombstone, read all, unchanged money",
+    "Real goal completion, disabled notification type, one daily in-app reminder",
+    "Password update/login, wrong reauthentication rejected, confirmed self-deletion cascade, old JWT rejected, other user untouched",
+    "Interrupted deletion blocks access and resumes idempotently without orphan settings/notifications",
+    "Google-only password handling; reauthentication checks signature/audience/sub/freshness and deletes correct user (test signing key)"
+  ],
+  "liveGoogleReauthenticationTested": false
+}

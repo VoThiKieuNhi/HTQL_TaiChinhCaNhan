@@ -1,0 +1,368 @@
+/* ==========================================================================
+   VIVID — lớp giao diện "tiền polymer"
+   Nạp SAU cùng (sau themePalette/preferences). Mọi rule đi qua #root để thắng
+   specificity của CSS từng trang và palette sinh tự động, nên cả chế độ tối
+   lẫn 4 màu nhấn (blue/green/purple/pink) vẫn hoạt động qua biến --hue.
+   ========================================================================== */
+
+/* ---------- Shared design tokens ---------- */
+:root {
+  --hue: 222;
+  --font-display: "Bricolage Grotesque Variable", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --brand: hsl(var(--hue) 92% 54%);
+  --brand-2: hsl(calc(var(--hue) - 34) 95% 50%);
+  --brand-grad: linear-gradient(115deg, var(--brand), var(--brand-2));
+  --brand-glow: hsl(var(--hue) 80% 55% / .26);
+  --canvas: hsl(var(--hue) 70% 97.6%);
+  --surface: rgb(255 255 255 / .84);
+  --surface-solid: #fff;
+  --surface-2: hsl(var(--hue) 45% 97%);
+  --line: hsl(var(--hue) 38% 91%);
+  --ink: hsl(228 45% 12%);
+  --ink-2: hsl(226 22% 36%);
+  --ink-3: hsl(226 16% 54%);
+  --income: hsl(158 80% 34%);
+  --expense: hsl(346 86% 56%);
+  --goal: hsl(268 82% 60%);
+  --warn: hsl(36 96% 50%);
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / .9) inset, 0 1px 2px hsl(var(--hue) 40% 30% / .05), 0 14px 34px -18px hsl(var(--hue) 60% 30% / .22);
+  --shadow-lift: 0 22px 44px -20px hsl(var(--hue) 70% 30% / .38);
+  --aurora-opacity: .12;
+  --side-top: hsl(var(--hue) 58% 14%);
+  --side-bottom: hsl(calc(var(--hue) - 12) 62% 9%);
+  color-scheme: light;
+}
+html[data-accent="green"] { --hue: 158; }
+html[data-accent="purple"] { --hue: 268; }
+html[data-accent="pink"] { --hue: 332; }
+html.dark {
+  --brand: hsl(var(--hue) 96% 66%);
+  --brand-2: hsl(calc(var(--hue) - 34) 96% 62%);
+  --canvas: hsl(var(--hue) 48% 6.5%);
+  --surface: hsl(var(--hue) 34% 11% / .78);
+  --surface-solid: hsl(var(--hue) 34% 11%);
+  --surface-2: hsl(var(--hue) 30% 15%);
+  --line: hsl(var(--hue) 40% 100% / .09);
+  --ink: hsl(var(--hue) 45% 96%);
+  --ink-2: hsl(var(--hue) 24% 78%);
+  --ink-3: hsl(var(--hue) 16% 62%);
+  --income: hsl(158 78% 52%);
+  --expense: hsl(346 94% 66%);
+  --goal: hsl(268 90% 72%);
+  --warn: hsl(38 100% 60%);
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / .05) inset, 0 20px 40px -22px rgb(0 0 0 / .7);
+  --shadow-lift: 0 26px 50px -22px rgb(0 0 0 / .85);
+  --aurora-opacity: .34;
+  --side-top: hsl(var(--hue) 50% 9%);
+  --side-bottom: hsl(calc(var(--hue) - 12) 55% 6%);
+  color-scheme: dark;
+}
+
+/* ---------- 2. Nền, chữ, focus ---------- */
+html body { background: var(--canvas); color: var(--ink); font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+::selection { background: hsl(var(--hue) 95% 60% / .28); }
+#root { font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; }
+#root :is(h1, h2, h3, .summary-copy strong, .donut-center strong, .goals-stat strong, .manage-total strong, .settings-money strong, .report-total strong, .reports-donut-center strong, .income-donut-center strong, .expense-donut-center strong, .manage-donut-center strong) { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+#root :is(.expense-amount, .income-amount, .recent-row > b, .tx-amount, .budget-copy small) { font-variant-numeric: tabular-nums; }
+#root .finance-shell :is(a, button, summary, select, input):focus-visible,
+#root .auth-page :is(a, button, input, summary):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 12px; }
+html { scrollbar-color: hsl(var(--hue) 40% 60% / .4) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--hue) 40% 60% / .35); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--hue) 60% 55% / .6); background-clip: content-box; }
+
+/* ---------- 3. Shell + Aurora ---------- */
+#root .finance-shell, #root .finance-shell.dashboard-shell, #root .dashboard-shell { background: var(--canvas); color: var(--ink); position: relative; isolation: isolate; }
+#root .finance-shell > div:not(.aurora) { position: relative; z-index: 1; }
+#root .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#root .aurora i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: var(--aurora-opacity); }
+#root .aurora i:nth-child(1) { width: 44vw; height: 44vw; left: 18vw; top: -18vw; background: hsl(var(--hue) 95% 70%); }
+#root .aurora i:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 6vh; background: hsl(calc(var(--hue) - 40) 95% 72%); }
+#root .aurora i:nth-child(3) { width: 36vw; height: 36vw; left: 40vw; bottom: -20vw; background: hsl(calc(var(--hue) + 60) 90% 74%); }
+html.dark #root .aurora i:nth-child(1) { background: hsl(var(--hue) 90% 45%); }
+html.dark #root .aurora i:nth-child(2) { background: hsl(calc(var(--hue) - 40) 90% 40%); }
+html.dark #root .aurora i:nth-child(3) { background: hsl(calc(var(--hue) + 60) 80% 38%); }
+
+/* ---------- 4. Sidebar "mực đêm" ---------- */
+#root .finance-sidebar { background: radial-gradient(90% 38% at 0% 0%, hsl(var(--hue) 95% 52% / .34), transparent 70%), linear-gradient(178deg, var(--side-top), var(--side-bottom)); border-right: 0; color: hsl(var(--hue) 40% 82%); box-shadow: 8px 0 40px -18px hsl(var(--hue) 70% 10% / .55); scrollbar-width: none; }
+#root .finance-sidebar::-webkit-scrollbar { display: none; }
+#root .finance-brand { color: #fff; }
+#root .finance-brand strong { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -.3px; }
+#root .finance-brand small { color: hsl(var(--hue) 40% 72%); }
+#root .brand-icon { background: var(--brand-grad); color: #fff; border-radius: 15px; box-shadow: 0 10px 24px -6px var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / .4); position: relative; overflow: hidden; }
+#root .brand-icon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%); translate: -120% 0; }
+#root .finance-sidebar nav { position: relative; }
+#root .nav-indicator { position: absolute; left: 0; right: 0; top: 0; z-index: 0; border-radius: 14px; background: var(--brand-grad); box-shadow: 0 12px 26px -8px var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / .35); transition: transform .5s cubic-bezier(.34, 1.35, .5, 1), height .3s; pointer-events: none; }
+#root .finance-nav-link { position: relative; z-index: 1; color: hsl(var(--hue) 35% 78%); border-radius: 14px; transition: color .2s, background .2s, transform .2s; gap: 16px; }
+#root .finance-nav-link:hover { background: rgb(255 255 255 / .07); color: #fff; transform: translateX(3px); }
+#root .finance-nav-link.active { background: var(--brand-grad); color: #fff; font-weight: 650; }
+#root .finance-nav-link.active:hover { transform: none; }
+#root .finance-nav-link svg { transition: transform .25s; }
+#root .finance-nav-link:hover svg { transform: scale(1.12) rotate(-6deg); }
+#root .nav-caption { color: hsl(var(--hue) 30% 55%); letter-spacing: .08em; font-size: 11px; position: relative; z-index: 1; }
+#root .sidebar-promo { background: linear-gradient(150deg, hsl(var(--hue) 90% 56%), hsl(calc(var(--hue) - 34) 90% 40%)); color: #fff; border-radius: 20px; box-shadow: 0 20px 40px -18px var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / .3); isolation: isolate; }
+#root .sidebar-promo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/pattern/guilloche-waves.svg") center / cover; opacity: .5; mix-blend-mode: soft-light; }
+#root .sidebar-promo strong { font-family: var(--font-display); font-size: 21px; }
+#root .promo-arrow { color: rgb(255 255 255 / .9); filter: drop-shadow(0 4px 8px rgb(0 0 0 / .25)); }
+#root .promo-bars i { background: rgb(255 255 255 / .38); transform-origin: bottom; }
+#root .promo-bars i:nth-child(1) { } #root .promo-bars i:nth-child(2) { } #root .promo-bars i:nth-child(3) { }
+#root .promo-bars i:nth-child(4) { background: rgb(255 255 255 / .75); }
+#root .promo-coin { background: linear-gradient(145deg, #ffe9a0, #ffc83d); border-color: #fff4c9; color: #b87a0c; box-shadow: 0 8px 16px -4px rgb(0 0 0 / .3); }
+
+/* ---------- 5. Header ---------- */
+#root .finance-header { position: relative; }
+#root .finance-greeting h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.8px; color: var(--ink); }
+#root .finance-greeting p { color: var(--ink-2); }
+#root .greeting-wave, #root .greeting-hand { display: inline-block; transform-origin: 70% 80%; }
+#root .finance-search { background: var(--surface); border: 1px solid var(--line); color: var(--ink-3); border-radius: 16px; box-shadow: var(--shadow-panel); backdrop-filter: blur(12px); transition: box-shadow .25s, border-color .25s, width .35s; }
+#root .finance-search input { color: var(--ink); background: transparent; }
+#root .finance-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px hsl(var(--hue) 95% 55% / .16), var(--shadow-panel); }
+#root .notification-button, #root .theme-switch { width: 46px; height: 46px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 50%; color: var(--ink-2); box-shadow: var(--shadow-panel); backdrop-filter: blur(12px); cursor: pointer; transition: transform .25s, color .2s, box-shadow .25s; position: relative; overflow: hidden; }
+#root .notification-button { overflow: visible; }
+#root .notification-count { top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; line-height: 1; border: 2px solid var(--surface-solid); z-index: 1; }
+#root .finance-header { z-index: 50; }
+#root .notification-button:hover, #root .theme-switch:hover { color: var(--brand); transform: translateY(-2px) rotate(-6deg); box-shadow: 0 14px 26px -12px var(--brand-glow); }
+#root .theme-switch svg { position: absolute; transition: transform .55s cubic-bezier(.34, 1.4, .5, 1), opacity .3s; }
+#root .theme-switch .icon-moon { transform: translateY(26px) rotate(-90deg); opacity: 0; }
+#root .theme-switch.is-dark .icon-sun { transform: translateY(-26px) rotate(90deg); opacity: 0; }
+#root .theme-switch.is-dark .icon-moon { transform: none; opacity: 1; }
+#root .theme-switch.is-dark { color: var(--warn); }
+#root .notification-button:has(.notification-badge, [class*="badge"]) svg { transform-origin: 50% 10%; }
+#root .finance-avatar { background: var(--brand-grad); color: #fff; border: 3px solid var(--surface-solid); box-shadow: 0 0 0 2px var(--brand), 0 10px 20px -8px var(--brand-glow); font-family: var(--font-display); }
+#root .user-dropdown summary strong { color: var(--ink); }
+#root .header-popover { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lift); transform-origin: top right; color: var(--ink); }
+
+/* ---------- 6. Chuyển trang: một chuỗi xuất hiện có nhịp ---------- */
+#root .dashboard-container > :not(.currency-notice) > :not(.modal-root):not([role="dialog"]) { }
+#root .dashboard-container > :not(.currency-notice) > :nth-child(2) { }
+#root .dashboard-container > :not(.currency-notice) > :nth-child(3) { }
+#root .dashboard-container > :not(.currency-notice) > :nth-child(4) { }
+#root .dashboard-container > :not(.currency-notice) > :nth-child(5) { }
+#root .dashboard-container > :not(.currency-notice) > :nth-child(n+6) { }
+#root .summary-grid > .summary-card { }
+#root .summary-grid > :nth-child(1) { } #root .summary-grid > :nth-child(2) { }
+#root .summary-grid > :nth-child(3) { } #root .summary-grid > :nth-child(4) { }
+
+/* ---------- 7. Panels ---------- */
+#root :is(.dashboard-panel, .manage-panel, .settings-card, .goal-card, .goals-stat, .manage-category-card, .manage-total, .manage-profile-summary, .admin-panel) {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-panel); color: var(--ink);
+}
+#root :is(.manage-category-card, .goal-card):hover { box-shadow: var(--shadow-lift); transform: translateY(-4px); border-color: hsl(var(--hue) 80% 60% / .35); }
+#root :is(.manage-category-card, .goal-card) { transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, border-color .3s; }
+#root .panel-heading h2, #root .manage-panel h2, #root .settings-heading h2 { font-weight: 650; letter-spacing: -.4px; color: var(--ink); }
+#root .panel-heading > a, #root .manage-panel-heading > a { color: var(--brand); font-weight: 600; transition: letter-spacing .2s, opacity .2s; }
+#root .panel-heading > a:hover { letter-spacing: .3px; opacity: .8; }
+#root .chart-controls select, #root .tx-toolbar select, #root .tx-list-tools select { background-color: var(--surface-solid); border: 1px solid var(--line); color: var(--ink); border-radius: 12px; }
+#root .chart-key { color: var(--ink-2); }
+
+/* ---------- 8. KPI cards ---------- */
+#root .summary-grid { gap: 16px; }
+#root .finance-dashboard > .summary-grid { grid-template-columns: 1.35fr 1fr 1fr 1fr; }
+#root .tone-green { --tone: var(--income); } #root .tone-rose { --tone: var(--expense); } #root .tone-blue { --tone: var(--brand); } #root .tone-purple { --tone: var(--goal); } #root .tone-amber { --tone: var(--warn); }
+#root :is(.tone-green, .tone-rose, .tone-blue, .tone-purple, .tone-amber) { --tone-bg: color-mix(in srgb, var(--tone) 8%, var(--surface-solid)); --tone-soft: color-mix(in srgb, var(--tone) 18%, var(--surface-solid)); }
+html.dark #root :is(.tone-green, .tone-rose, .tone-blue, .tone-purple, .tone-amber) { --tone-bg: color-mix(in srgb, var(--tone) 12%, var(--surface-solid)); --tone-soft: color-mix(in srgb, var(--tone) 24%, var(--surface-solid)); }
+#root .summary-card { position: relative; overflow: hidden; isolation: isolate; min-height: 176px; border-radius: 24px; background: linear-gradient(135deg, var(--tone-bg), color-mix(in srgb, var(--tone-bg) 40%, var(--surface-solid))); border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent); box-shadow: 0 16px 34px -22px color-mix(in srgb, var(--tone) 70%, transparent); color: var(--tone); transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; }
+#root .summary-card:hover { transform: translateY(-5px); box-shadow: 0 28px 44px -22px color-mix(in srgb, var(--tone) 75%, transparent); }
+#root .summary-spotlight { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--tone) 22%, transparent), transparent 70%); pointer-events: none; }
+#root .summary-card:hover .summary-spotlight { opacity: 1; }
+#root .summary-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon title arrow" "value value value" "detail detail detail"; align-items: center; column-gap: 12px; row-gap: 0; }
+#root .summary-top > .summary-icon { grid-area: icon; }
+#root .summary-copy { display: contents; }
+#root .summary-copy p { grid-area: title; padding: 0; margin: 0; font-size: 13.5px; }
+#root .summary-copy strong { grid-area: value; margin-top: 14px; white-space: nowrap; }
+#root .summary-copy small { grid-area: detail; margin-top: 4px; }
+#root .summary-top > .summary-arrow { grid-area: arrow; position: static; }
+#root .summary-icon { width: 46px; height: 46px; background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 70%, white), var(--tone)); color: #fff; box-shadow: 0 12px 22px -8px color-mix(in srgb, var(--tone) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .45); transition: transform .4s cubic-bezier(.34, 1.5, .5, 1); }
+#root .summary-icon svg { width: 22px; height: 22px; }
+#root .summary-card:hover .summary-icon { transform: rotate(-8deg) scale(1.08); }
+#root .summary-copy p { color: var(--ink-2); font-weight: 500; }
+#root .summary-copy strong { font-size: clamp(22px, 2vw, 32px); font-weight: 700; letter-spacing: -1px; color: var(--ink); line-height: 1.25; }
+#root .tone-rose .summary-copy strong { color: var(--expense); }
+#root .tone-green .summary-copy strong { color: var(--income); }
+#root .summary-copy small { color: var(--ink-3); }
+#root .summary-arrow { transition: transform .3s; color: var(--tone); }
+#root .summary-card:hover .summary-arrow { transform: translateX(5px); }
+#root .summary-spark { width: min(100%, 210px); height: auto; margin-top: auto; overflow: visible; }
+#root .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--tone) 45%, transparent)); }
+#root .spark-area { opacity: 0; }
+#root .summary-track { background: var(--tone-soft); height: 10px; }
+#root .summary-track span { background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 70%, white), var(--tone)); border-radius: 10px; transform-origin: left; position: relative; overflow: hidden; }
+#root .summary-track span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .55), transparent 70%); translate: -100% 0; }
+
+/* Thẻ chủ đạo: tờ polymer + lớp holo */
+#root .summary-card.is-featured { --tone: hsl(var(--hue) 95% 62%); color: #fff; border: 0; background: radial-gradient(120% 100% at 0% 0%, hsl(var(--hue) 100% 62%) 0%, transparent 58%), linear-gradient(135deg, hsl(var(--hue) 85% 32%), hsl(calc(var(--hue) - 34) 92% 24%)); box-shadow: 0 34px 60px -26px hsl(var(--hue) 95% 40% / .85), inset 0 1px 0 rgb(255 255 255 / .35); transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .35s; }
+#root .summary-card.is-featured:hover { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
+#root .summary-guilloche { position: absolute; inset: 0; z-index: -2; background: url("../assets/pattern/guilloche-waves.svg") center / cover; opacity: .5; mix-blend-mode: soft-light; pointer-events: none; }
+#root .summary-card.is-featured::after { content: ""; position: absolute; z-index: -2; right: -70px; bottom: -86px; width: 270px; height: 270px; background: url("../assets/pattern/guilloche-rosette.svg") center / contain no-repeat; opacity: .55; pointer-events: none; }
+#root .summary-foil { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: overlay; background: radial-gradient(circle at var(--mx, 78%) var(--my, 12%), rgb(255 255 255 / .75), transparent 42%), linear-gradient(115deg, transparent 18%, hsl(310 100% 80% / .55) 36%, hsl(190 100% 75% / .55) 50%, hsl(60 100% 78% / .5) 64%, transparent 82%); background-size: 100% 100%, 260% 100%; background-position: 0 0, calc(50% + var(--px, 0) * 140%) 0; transition: opacity .35s; }
+#root .summary-card.is-featured:hover .summary-foil { opacity: .95; }
+#root .summary-card.is-featured .summary-copy p, #root .summary-card.is-featured .summary-copy small { color: rgb(255 255 255 / .8); }
+#root .summary-card.is-featured .summary-copy strong { color: #fff; font-size: clamp(25px, 2.2vw, 36px); text-shadow: 0 2px 18px rgb(0 0 0 / .25); }
+#root .summary-card.is-featured .summary-icon { background: rgb(255 255 255 / .2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 10px 22px -10px rgb(0 0 0 / .5); backdrop-filter: blur(8px); }
+#root .summary-card.is-featured .summary-arrow { color: #fff; }
+#root .summary-card.is-featured .summary-spark { color: #b9f5dd; }
+#root .summary-card.is-featured .spark-line { filter: drop-shadow(0 0 8px rgb(185 245 221 / .8)); }
+
+/* ---------- 9. Danh sách, thanh tiến độ, huy hiệu ---------- */
+#root .recent-row { border-bottom-color: var(--line); border-radius: 14px; transition: background .2s, transform .25s; }
+#root .recent-row:hover { background: color-mix(in srgb, var(--brand) 6%, transparent); transform: translateX(4px); }
+#root .recent-copy strong, #root .budget-copy strong { color: var(--ink); } #root .recent-copy small { color: var(--ink-3); }
+#root .list-icon { background: var(--tone-soft); transition: transform .3s cubic-bezier(.34, 1.5, .5, 1); }
+#root .recent-row:hover .list-icon { transform: scale(1.1) rotate(-6deg); }
+#root .progress-track, #root .manage-progress, #root .reports-track, #root .income-source-track, #root .expense-source-track { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+#root :is(.progress-track, .manage-progress, .reports-track, .income-source-track, .expense-source-track) > :is(span, i) { transform-origin: left; border-radius: inherit; }
+#root .progress-track span { box-shadow: 0 0 14px -2px currentColor; }
+#root .income-amount { color: var(--income); } #root .expense-amount { color: var(--expense); }
+#root .tx-badge, #root .goal-status, #root .manage-status { font-weight: 600; }
+#root .tx-table th { background: var(--surface-2); color: var(--ink-2); }
+#root .tx-table td { border-color: var(--line); color: var(--ink); }
+#root .tx-table td.income-amount { color: var(--income); }
+#root .tx-table td.expense-amount { color: var(--expense); }
+#root .tx-table tbody tr { transition: background .2s; } #root .tx-table tbody tr:hover { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+#root .tx-detail dd, #root .goal-detail dd { color: var(--ink); }
+
+/* ---------- 10. Form + nút ---------- */
+#root :is(.tx-primary, .manage-primary, .new-goal-button:not(:disabled)) { background: var(--brand-grad); color: #fff; border: 0; border-radius: 14px; box-shadow: 0 14px 26px -12px var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / .35); position: relative; overflow: hidden; transition: transform .2s, box-shadow .25s, filter .2s; }
+#root :is(.tx-primary, .manage-primary)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .35) 50%, transparent 65%); translate: -130% 0; transition: translate .6s; pointer-events: none; }
+#root :is(.tx-primary, .manage-primary):hover:not(:disabled)::after { translate: 130% 0; }
+#root :is(.tx-primary, .manage-primary):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 20px 32px -12px var(--brand-glow); filter: saturate(1.1); }
+#root :is(.tx-secondary, .manage-secondary) { background: var(--surface-solid); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; transition: transform .2s, border-color .2s, color .2s; }
+#root :is(.tx-secondary, .manage-secondary):hover:not(:disabled) { border-color: var(--brand); color: var(--brand); transform: translateY(-1px); }
+#root :is(.transaction-page, .finance-page, .manage-page, .income-page, .expense-page, .reports-page, .history-page, .goals-page, .settings-page) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { background-color: var(--surface-solid); color: var(--ink); border-color: var(--line); border-radius: 13px; transition: border-color .2s, box-shadow .2s; }
+#root :is(.transaction-page, .finance-page, .manage-page, .income-page, .expense-page, .reports-page, .history-page, .goals-page, .settings-page) :is(input, select, textarea):focus { border-color: var(--brand); box-shadow: 0 0 0 4px hsl(var(--hue) 95% 55% / .16); outline: none; }
+#root .transaction-page :is(.tx-month-control, .tx-search) input { border: 0; box-shadow: none; background: transparent; }
+html.dark #root :is(.income-page, .expense-page, .reports-page, .manage-page, .goals-page, .settings-page, .history-page, .transaction-page, .dashboard-shell) { color-scheme: dark; }
+#root .tx-option, #root .tx-filters { border-color: var(--line); }
+
+/* ---------- 11. Biểu đồ ---------- */
+#root .recharts-default-tooltip { background: var(--surface-solid) !important; border: 1px solid var(--line) !important; border-radius: 14px !important; box-shadow: var(--shadow-lift) !important; color: var(--ink) !important; backdrop-filter: blur(12px); padding: 10px 14px !important; }
+#root .recharts-tooltip-label { font-weight: 650; color: var(--ink) !important; }
+#root .recharts-bar-rectangle path { transition: filter .2s, opacity .2s; }
+#root .recharts-bar:hover .recharts-bar-rectangle:not(:hover) path { opacity: .7; }
+#root .recharts-bar-rectangle:hover path { filter: brightness(1.1) drop-shadow(0 6px 10px hsl(var(--hue) 60% 40% / .3)); }
+#root .recharts-sector { transition: transform .3s cubic-bezier(.34, 1.4, .5, 1), filter .3s; transform-origin: center; outline: none; }
+#root .recharts-pie-sector:hover .recharts-sector, #root .recharts-sector:hover { filter: drop-shadow(0 8px 12px rgb(0 0 0 / .25)) brightness(1.06); }
+#root .recharts-cartesian-grid line { stroke-dasharray: 3 5; stroke: color-mix(in srgb, var(--ink) 11%, transparent); }
+#root .recharts-cartesian-axis-line { stroke: color-mix(in srgb, var(--ink) 16%, transparent); }
+#root .donut-center span { color: var(--ink-3); } #root .donut-center strong { color: var(--ink); }
+#root .category-legend-row { border-radius: 10px; transition: background .2s, transform .2s; }
+#root .category-legend-row:hover { background: color-mix(in srgb, var(--brand) 7%, transparent); transform: translateX(3px); }
+#root .category-legend-row i, #root .chart-key i { border-radius: 4px; }
+
+/* ---------- 12. Modal, empty, skeleton ---------- */
+#root .modal-backdrop { background: hsl(var(--hue) 60% 8% / .55); backdrop-filter: blur(10px); }
+#root .modal-panel { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 40px 90px -30px rgb(0 0 0 / .6); color: var(--ink); }
+#root .modal-panel h3 { font-family: var(--font-display); letter-spacing: -.4px; color: var(--ink); }
+#root .dashboard-empty .empty-chart-bars i, #root .reports-empty-bars i { background: var(--brand-grad); transform-origin: bottom; }
+#root .empty-chart-bars i:nth-child(2) { } #root .empty-chart-bars i:nth-child(3) { } #root .empty-chart-bars i:nth-child(4) { }
+#root .goal-orbit { background: color-mix(in srgb, var(--goal) 14%, var(--surface-solid)); border-color: color-mix(in srgb, var(--goal) 8%, var(--surface-solid)); color: var(--goal); }
+#root .dashboard-skeleton > * { background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in srgb, var(--brand) 10%, var(--surface-solid)) 50%, var(--surface-2) 70%); background-size: 220% 100%; animation: skeleton 1.4s linear infinite; border-radius: 22px; border: 1px solid var(--line); }
+@keyframes skeleton { to { background-position: -220% 0; } }
+#root .goal-completed { position: relative; }
+#root .goal-completed::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--spin, 0deg), var(--income), var(--warn), var(--brand), var(--income)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* ---------- 13. Hồ sơ / cài đặt / mục tiêu ---------- */
+#root .manage-profile-avatar { box-shadow: 0 0 0 4px var(--surface-solid), 0 0 0 6px var(--brand), 0 18px 30px -12px var(--brand-glow); }
+#root .manage-profile-cover { background: linear-gradient(120deg, hsl(var(--hue) 85% 38%), hsl(calc(var(--hue) - 34) 92% 30%)); position: relative; overflow: hidden; }
+#root .manage-profile-cover::after { content: ""; position: absolute; inset: 0; background: url("../assets/pattern/guilloche-waves.svg") center / cover; opacity: .5; mix-blend-mode: soft-light; }
+#root .settings-options button[aria-pressed=true], #root .settings-page button[aria-pressed=true] { border-color: var(--brand); box-shadow: 0 0 0 4px hsl(var(--hue) 95% 55% / .15); }
+#root .goals-icon, #root .manage-category-icon { transition: transform .35s cubic-bezier(.34, 1.5, .5, 1); }
+#root .goals-stat:hover .goals-icon, #root .manage-category-card:hover .manage-category-icon { transform: scale(1.1) rotate(-6deg); }
+
+/* ---------- 14. Đăng nhập / đăng ký ---------- */
+#root .auth-page { background: var(--canvas); color: var(--ink); position: relative; isolation: isolate; overflow: hidden; }
+#root .auth-page::before, #root .auth-page::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); opacity: .5; pointer-events: none; }
+#root .auth-page::before { width: 50vw; height: 50vw; left: -12vw; top: -14vw; background: hsl(var(--hue) 95% 72%); }
+#root .auth-page::after { width: 44vw; height: 44vw; right: -10vw; bottom: -16vw; background: hsl(calc(var(--hue) - 40) 95% 72%); }
+html.dark #root .auth-page::before { background: hsl(var(--hue) 90% 42%); opacity: .35; } html.dark #root .auth-page::after { background: hsl(calc(var(--hue) - 40) 90% 40%); opacity: .3; }
+#root .auth-introduction { background: transparent; }
+#root .auth-form-column { background: transparent; }
+#root .auth-brand strong, #root .auth-hero-copy h1 { font-family: var(--font-display); color: var(--ink); }
+#root .auth-hero-copy h1 { font-weight: 800; letter-spacing: -2px; }
+#root .auth-hero-copy h2 { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: var(--font-display); font-weight: 650; width: fit-content; }
+#root .auth-hero-copy > p, #root .auth-brand small { color: var(--ink-2); }
+#root .auth-wallet-logo { background: var(--brand-grad); box-shadow: 0 14px 28px -8px var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / .4); }
+#root .auth-hero-copy > *, #root .auth-features > div { }
+#root .auth-hero-copy > :nth-child(2) { } #root .auth-hero-copy > :nth-child(3) { } #root .auth-hero-copy > :nth-child(4) { }
+#root .auth-features > div:nth-child(1) { } #root .auth-features > div:nth-child(2) { } #root .auth-features > div:nth-child(3) { } #root .auth-features > div:nth-child(4) { }
+#root .auth-features > div { color: var(--ink-2); }
+#root .auth-feature-icon { transition: transform .4s cubic-bezier(.34, 1.5, .5, 1); }
+#root .auth-features > div:hover .auth-feature-icon { transform: translateY(-5px) rotate(-8deg) scale(1.08); }
+#root .auth-card { border: 1px solid transparent; border-radius: 28px; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, var(--brand), transparent 38%, transparent 62%, var(--brand-2)) border-box; backdrop-filter: blur(22px); box-shadow: 0 40px 90px -36px hsl(var(--hue) 80% 30% / .5); color: var(--ink); }
+html.dark #root .auth-card { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, var(--brand), transparent 38%, transparent 62%, var(--brand-2)) border-box; }
+#root .auth-card-heading h2 { font-family: var(--font-display); font-weight: 750; letter-spacing: -.8px; color: var(--ink); }
+#root .auth-card-heading p, #root .auth-switch, #root .auth-terms, #root .auth-divider { color: var(--ink-3); }
+#root .auth-form > *, #root .auth-social { }
+#root .auth-form > :nth-child(1) { } #root .auth-form > :nth-child(2) { } #root .auth-form > :nth-child(3) { } #root .auth-form > :nth-child(4) { } #root .auth-form > :nth-child(n+5) { }
+#root .auth-field label, #root .auth-field > span { color: var(--ink); }
+#root .auth-input-wrap { background: var(--surface-solid); border-color: var(--line); border-radius: 14px; transition: border-color .2s, box-shadow .25s, transform .2s; }
+#root .auth-input-wrap input { color: var(--ink); background: transparent; }
+#root .auth-input-wrap:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px hsl(var(--hue) 95% 55% / .16); }
+#root .auth-input-wrap:focus-within > svg { color: var(--brand); }
+#root .auth-submit { background: var(--brand-grad); border-radius: 14px; box-shadow: 0 18px 30px -14px var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / .35); position: relative; overflow: hidden; }
+#root .auth-submit::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .4) 50%, transparent 65%); translate: -130% 0; transition: translate .7s; }
+#root .auth-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 24px 36px -14px var(--brand-glow); }
+#root .auth-submit:hover:not(:disabled)::after { translate: 130% 0; }
+#root .auth-submit svg { transition: transform .25s; } #root .auth-submit:hover svg { transform: translateX(5px); }
+#root .auth-google { background: var(--surface-solid); border-color: var(--line); color: var(--ink); border-radius: 14px; }
+
+/* Minh họa chuyển động */
+#root .auth-illustration-orbit { background: radial-gradient(ellipse, hsl(var(--hue) 95% 75% / .55) 0, hsl(var(--hue) 95% 80% / .28) 60%, transparent 70%); }
+#root :is(.auth-phone, .auth-growth-card, .auth-illustrated-wallet, .auth-security-tag) { translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -12px); transition: translate .35s ease-out; }
+#root .auth-phone { border-color: hsl(var(--hue) 45% 28%); background: var(--surface-solid); }
+#root .auth-growth-card { background: var(--surface); backdrop-filter: blur(10px); }
+#root .auth-phone-chart i, #root .auth-growth-bars i { transform-origin: bottom; }
+#root .auth-phone-chart i:nth-child(2n), #root .auth-growth-bars i:nth-child(2n) { } #root .auth-phone-chart i:nth-child(3n) { }
+#root .auth-phone-chart i:last-child, #root .auth-growth-bars i:last-child { background: var(--brand); }
+#root .auth-wallet-body { background: var(--brand-grad); }
+#root .auth-coin { }
+#root .coin-two { } #root .coin-three { }
+#root .auth-decor-star { } #root .star-two { }
+
+/* ---------- 15. Admin ---------- */
+#root .admin-sidebar { background: radial-gradient(90% 38% at 0% 0%, hsl(var(--hue) 95% 52% / .3), transparent 70%), linear-gradient(178deg, var(--side-top), var(--side-bottom)); border-right: 0; }
+#root .admin-brand strong, #root .admin-topbar h2, #root .admin-panel h3 { font-family: var(--font-display); }
+#root .admin-sidebar nav a { color: hsl(var(--hue) 35% 78%); border-radius: 14px; transition: transform .2s, background .2s, color .2s; }
+#root .admin-sidebar nav a:hover { background: rgb(255 255 255 / .07); color: #fff; transform: translateX(3px); }
+#root .admin-sidebar nav a.active { background: var(--brand-grad); color: #fff; box-shadow: 0 12px 26px -8px var(--brand-glow); }
+#root .admin-brand small, #root .admin-nav-label { color: hsl(var(--hue) 30% 62%); } #root .admin-brand strong { color: #fff; }
+#root .admin-shell { background: var(--canvas); } #root .admin-topbar { background: var(--surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+#root .admin-shell :is(.admin-primary-link, [class~="bg-emerald-600"]) { background: var(--brand-grad); border-radius: 14px; }
+#root .admin-login-page { background: radial-gradient(60% 50% at 20% 10%, hsl(var(--hue) 95% 60% / .3), transparent 70%), radial-gradient(60% 50% at 90% 90%, hsl(calc(var(--hue) - 40) 95% 60% / .3), transparent 70%), var(--canvas); }
+#root .admin-login-card { border-radius: 28px; backdrop-filter: blur(20px); }
+
+/* ---------- 16. Responsive + giảm chuyển động ---------- */
+@media (max-width: 1400px) and (min-width: 1024px) { #root .finance-dashboard > .summary-grid { grid-template-columns: 1.2fr 1fr 1fr 1fr; } }
+@media (max-width: 1100px) { #root .finance-dashboard > .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { #root .finance-dashboard > .summary-grid { grid-template-columns: 1fr; } #root .aurora i { filter: blur(60px); } #root .summary-card.is-featured { transform: none !important; } }
+@media (hover: none) { #root .summary-card.is-featured { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after { transition-duration: .001ms !important; }
+  #root .spark-line { stroke-dashoffset: 0; } #root .spark-area { opacity: 1; }
+}
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; } ::view-transition-new(root) { z-index: 2; }
+
+/* Shared interactive components and safe responsive defaults. */
+:root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --radius-control: 14px; --radius-card: 22px; --control-height: 44px; }
+#root .finance-nav-link.active { background: var(--brand-grad); }
+#root .summary-copy strong { white-space: normal; overflow-wrap: anywhere; }
+#root .ui-button--primary { background: var(--brand); color: white; border-radius: var(--radius-control); }
+#root .ui-button--secondary, #root .ui-button--ghost { background: var(--surface-solid); color: var(--ink); border: 1px solid var(--line); }
+#root .ui-button--danger { background: #e11d48; color: white; }
+#root .ui-button:hover:not(:disabled) { filter: brightness(.96); }
+#root :is(.auth-page,.admin-login-page,.finance-shell,.admin-shell) :is(input,select,textarea,button,a):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+#root .modal-panel { max-width: min(100%, var(--container-lg, 42rem)); }
+#root :is(.finance-header,.header-actions,.panel-heading,.manage-panel-heading) { min-width: 0; }
+#root :is(.tx-table-wrap,.manage-table-wrap,.admin-table-wrap) { max-width: 100%; overflow-x: auto; }
+#root .auth-page::before, #root .auth-page::after { opacity: .15; }
+html.dark #root .auth-page::before, html.dark #root .auth-page::after { opacity: .12; }
+@media (max-width: 680px) { #root .header-actions { min-width: 0; } #root .finance-search { min-width: 0; } #root .summary-card { min-width: 0; } }
+
+/* Shared form controls preserve validation and follow the selected accent. */
+#root .ui-field { min-height: 44px; border-color: var(--line); background: var(--surface-solid); color: var(--ink); }
+#root .ui-field.ui-field--error { border-color: var(--expense); }
+#root .ui-field:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+#root .manage-profile-info input[type="file"] { max-width: 100%; }
+#root .manage-profile-info input[type="file"]::file-selector-button { border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; margin-right: 10px; color: var(--brand); background: var(--surface-solid); cursor: pointer; }

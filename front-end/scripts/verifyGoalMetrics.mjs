@@ -1,0 +1,16 @@
+﻿import assert from 'node:assert/strict';
+import { goalMetrics, sortGoals, contributionMonths } from '../src/utils/goals.js';
+const base={targetAmount:10000000,currentAmount:1000000};
+assert.equal(goalMetrics({...base,deadline:'2027-07-02T12:00:00+07:00'},'2026-10-02').monthly,1000000);
+assert.equal(goalMetrics({...base,deadline:'2026-10-02'},'2026-10-02').months,1);
+assert.equal(goalMetrics({...base,deadline:'2026-10-09'},'2026-10-02').status,'soon');
+assert.equal(goalMetrics({...base,deadline:'2026-10-01'},'2026-10-02').monthly,null);
+assert.equal(goalMetrics({...base,deadline:'2026-10-01'},'2026-10-02').status,'overdue');
+assert.equal(goalMetrics({...base,currentAmount:11000000}).progress,100);
+assert.equal(goalMetrics({...base,currentAmount:11000000}).remaining,0);
+assert.equal(goalMetrics(base).monthly,null);
+const items=[{...base,_id:'a',currentAmount:100,deadline:'2026-12-01',createdAt:'2026-01-01'},{...base,_id:'b',currentAmount:1000,deadline:'2026-11-01',createdAt:'2026-02-01'}];
+for(const [sort,id] of [['deadline','b'],['high','b'],['low','a'],['remaining','a'],['newest','b']])assert.equal(sortGoals(items,sort)[0]._id,id);
+assert.equal(sortGoals([{...items[0],priority:true},items[1]],'high')[0]._id,'a');
+assert.deepEqual(contributionMonths([{amount:500000,date:'2026-10-02'},{amount:1000000,date:'2026-10-15'},{amount:10,date:'2026-10-31T23:00:00Z'}]),[{month:'2026-10',amount:1500000},{month:'2026-11',amount:10}]);
+console.log('PASS monthly plan, deadlines, all sorts, priority, capped progress, Vietnam monthly aggregation and legacy missing optional fields');

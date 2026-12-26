@@ -1,0 +1,33 @@
+:root { --app-accent: #3b82f6; --app-accent-soft: #dbeafe; }
+html[data-accent="green"] { --app-accent: #059669; --app-accent-soft: #d1fae5; --color-blue-600: #059669; --color-blue-500: #10b981; }
+html[data-accent="purple"] { --app-accent: #8b5cf6; --app-accent-soft: #ede9fe; --color-blue-600: #7c3aed; --color-blue-500: #8b5cf6; }
+html[data-accent="pink"] { --app-accent: #db2777; --app-accent-soft: #fce7f3; --color-blue-600: #db2777; --color-blue-500: #ec4899; }
+html.dark { color-scheme: dark; }
+html.dark .dashboard-shell { color-scheme: dark; }
+.preferences-root { min-height: 100vh; }
+.settings-card .tx-field { margin-bottom: 16px; }
+.settings-toggle { display: flex; align-items: center; gap: 12px; margin: 16px 0; line-height: 1.6; }
+.settings-toggle input { width: 18px; height: 18px; accent-color: var(--app-accent); flex-shrink: 0; }
+.settings-save { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
+.settings-preview > div { background: var(--preview-accent); }
+.settings-preview.preview-dark { background: #172033; color: #e2e8f0; }
+.settings-preview.preview-dark span { background: #273449; border-color: #475569; }
+.settings-preview.preview-dark p { color: #e2e8f0; }
+@media(prefers-color-scheme: dark) { .settings-preview.preview-system { background: #172033; color: #e2e8f0; }.settings-preview.preview-system span { background: #273449; }.settings-preview.preview-system p { color: #e2e8f0; } }
+.notification-button { position: relative; }
+.notification-count { position: absolute; top: -3px; right: -5px; background: #e11d48; color: white; font-size: 10px; border-radius: 20px; padding: 2px 5px; }
+.header-popover.notification-list { width: 360px; max-width: calc(100vw - 28px); max-height: 65vh; overflow: auto; }
+.notification-list article { padding: 12px; border-bottom: 1px solid #e2e8f0; border-radius: 8px; }
+.notification-list article a { white-space: normal; line-height: 1.6; }
+.notification-list small { display: block; color: #64748b; margin: 5px 0; }
+.notification-list article > div, .notification-pages { display: flex; gap: 16px; align-items: center; }
+.notification-list button { width: auto; font-size: 12px; color: var(--app-accent); cursor: pointer; }
+.notification-list button:disabled { opacity: .5; cursor: default; }
+.notification-unread { background: #eff6ff; }
+html.dark .notification-unread { background: #26354b; }
+html.dark .notification-list small { color: #b6c5da; }
+.currency-notice { margin: 0 0 14px; padding: 9px 13px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 12px; color: #64748b; background: #f8fafc; }
+html.dark .currency-notice { background: #1e293b; color: #cbd5e1; border-color: #334155; }
+html.dark .recharts-default-tooltip { background-color: #1e293b !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+html.dark .recharts-cartesian-axis-tick text { fill: #cbd5e1; }
+@media(max-width: 680px) { .notification-dropdown .notification-list { position: fixed; top: 85px; right: 14px; } }

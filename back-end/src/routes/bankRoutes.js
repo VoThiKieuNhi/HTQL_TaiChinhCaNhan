@@ -1,0 +1,13 @@
+import express from 'express';
+import { authMiddleware } from '../middleware/authMiddleware.js';
+import { validate } from '../middleware/validate.js';
+import { bankId, bankEventId, createBank, reviewEvent } from '../validators/bankValidator.js';
+import * as controller from '../controllers/bankController.js';
+const router = express.Router();
+router.use(authMiddleware);
+router.get('/', controller.listConnections);
+router.post('/', createBank, validate, controller.createConnection);
+router.delete('/:id', bankId, validate, controller.disconnect);
+router.get('/:id/events', bankEventId.slice(0, 1), validate, controller.listEvents);
+router.patch('/:id/events/:eventId', reviewEvent, validate, controller.review);
+export default router;

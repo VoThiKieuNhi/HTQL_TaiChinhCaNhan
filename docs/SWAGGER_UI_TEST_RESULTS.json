@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "34 operations rendered",
+    "Authorize visible",
+    "Try it out sends real GET /api/health and displays 200 JSON",
+    "No runtime/console errors"
+  ],
+  "url": "http://localhost:5000/api-docs/"
+}

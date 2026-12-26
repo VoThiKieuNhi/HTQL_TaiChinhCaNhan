@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import jwt from 'jsonwebtoken';
+import app from '../src/app.js';
+import User from '../src/models/User.js';
+import Category from '../src/models/Category.js';
+import Transaction from '../src/models/Transaction.js';
+import Budget from '../src/models/Budget.js';
+import BankConnection from '../src/models/BankConnection.js';
+import BankEvent from '../src/models/BankEvent.js';
+import AccountSettings from '../src/models/AccountSettings.js';
+import Notification from '../src/models/Notification.js';
+dotenv.config();
+process.env.SEPAY_TEST_ENABLED='true';process.env.SEPAY_TEST_MASTER_SECRET=crypto.randomBytes(32).toString('hex');
+const ids=[new mongoose.Types.ObjectId(),new mongoose.Types.ObjectId()], run=crypto.randomBytes(8).toString('hex'), testPassword=crypto.randomBytes(16).toString('hex');
+let server;
+try {
+ await mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:10000,autoIndex:false});
+ await BankConnection.createIndexes();await BankEvent.createIndexes();
+ for(const [i,id] of ids.entries())await User.create({_id:id,name:'Bank sandbox test',email:`bank-${run}-${i}@example.test`,password:testPassword,role:'user'});
+ const [owner,other]=ids.map(id=>jwt.sign({userId:String(id)},process.env.JWT_SECRET,{expiresIn:'5m'}));
+ const expense=await Category.create({user:ids[0],name:'Sandbox expense '+run,type:'expense'});
+ const income=await Category.create({user:ids[0],name:'Sandbox income '+run,type:'income'});
+ server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s))});
+ const base=`http://127.0.0.1:${server.address().port}/api`;
+ async function call(method,path,token,body,expected=200){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const data=await r.json();assert.equal(r.status,expected,`${method} ${path}: ${JSON.stringify(data)}`);return data.data;}
+ const created=await call('POST','/bank-connections',owner,{bank:'VCB',accountName:'Demo',accountNumber:'1234567890'},201);
+ const id=created.connection.id, secret=created.secret, path=created.webhookPath;
+ assert.ok(!JSON.stringify(await call('GET','/bank-connections',owner)).includes('1234567890'));
+ await call('GET',`/bank-connections/${id}/events`,other,undefined,404);
+ await call('DELETE',`/bank-connections/${id}`,other,undefined,404);
+ await call('POST','/bank-connections',owner,{bank:'VCB',accountName:'Tài khoản thử hai',accountNumber:'4444444444'},201);
+ const day=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+ const [year,month]=day.split('-').map(Number);await Budget.create({userId:ids[0],categoryId:expense._id,amountLimit:150000,month,year});
+ const payload={id:Math.floor(Date.now()/1000),gateway:'VCB',transactionDate:day+' 12:30:00',accountNumber:'1234567890',transferType:'in',transferAmount:500000,content:'Chuyển khoản thử',referenceCode:'TEST123'};
+ async function webhook(body=payload,{key=secret,timestamp=String(Math.floor(Date.now()/1000)),idPath=path}={}){const raw=JSON.stringify(body);const signature='sha256='+crypto.createHmac('sha256',key).update(timestamp+'.').update(raw).digest('hex');return fetch(base.slice(0,-4)+idPath,{method:'POST',headers:{'Content-Type':'application/json','X-SePay-Timestamp':timestamp,'X-SePay-Signature':signature},body:raw});}
+ assert.equal((await webhook(payload,{key:'wrong'})).status,401);
+ assert.equal((await webhook(payload,{timestamp:String(Math.floor(Date.now()/1000)-301)})).status,401);
+ assert.equal((await webhook({...payload,accountNumber:'9999999999'})).status,403);
+ const replies=await Promise.all(Array.from({length:8},()=>webhook()));assert.ok(replies.every(r=>r.status===200));
+ const results=await Promise.all(replies.map(r=>r.json()));assert.equal(results.filter(r=>!r.data.duplicate).length,1);
+ assert.equal(await BankEvent.countDocuments({user:ids[0]}),1);
+ let events=(await call('GET',`/bank-connections/${id}/events`,owner)).events;const event=events[0];assert.equal(event.type,'income');assert.equal(event.status,'pending');
+ await call('PATCH',`/bank-connections/${id}/events/${event._id}`,other,{action:'import',category:String(income._id),confirmExternal:true},404);
+ await call('PATCH',`/bank-connections/${id}/events/${event._id}`,owner,{action:'import',category:String(expense._id),confirmExternal:true},400);
+ await call('PATCH',`/bank-connections/${id}/events/${event._id}`,owner,{action:'import',category:String(income._id)},400);
+ await call('PATCH',`/bank-connections/${id}/events/${event._id}`,owner,{action:'import',category:String(income._id),confirmExternal:true});
+ await call('PATCH',`/bank-connections/${id}/events/${event._id}`,owner,{action:'import',category:String(income._id),confirmExternal:true});
+ assert.equal(await Transaction.countDocuments({_id:event._id,user:ids[0]}),1);
+ const dashboard=(await call('GET','/dashboard',owner)).dashboard;assert.equal(dashboard.totalIncome,500000);
+ assert.equal((await webhook({...payload,id:payload.id+1,transferType:'out',transferAmount:100000,content:'Chuyển tới tài khoản 4444444444'})).status,200);
+ events=(await call('GET',`/bank-connections/${id}/events`,owner)).events;const out=events.find(e=>e.providerEventId===String(payload.id+1));assert.equal(out.type,'expense');
+ await call('PATCH',`/bank-connections/${id}/events/${out._id}`,owner,{action:'import',category:String(expense._id),confirmExternal:true},409);
+ await call('PATCH',`/bank-connections/${id}/events/${out._id}`,owner,{action:'internal'});
+ assert.equal(await Transaction.countDocuments({user:ids[0]}),1);
+ assert.equal((await webhook({...payload,id:payload.id+2,transferType:'out',transferAmount:150000,content:'Thanh toán mua sách'})).status,200);
+ events=(await call('GET',`/bank-connections/${id}/events`,owner)).events;const externalExpense=events.find(e=>e.providerEventId===String(payload.id+2));
+ await call('PATCH',`/bank-connections/${id}/events/${externalExpense._id}`,owner,{action:'import',category:String(expense._id),confirmExternal:true});
+ assert.equal((await call('GET','/dashboard',owner)).dashboard.totalExpense,150000);
+ assert.equal((await call('GET',`/statistics/categories?type=expense&month=${month}&year=${year}`,owner)).categories[0].amount,150000);
+ assert.ok((await call('GET','/notifications',owner)).notifications.some(n=>n.type==='budgetExceeded'));
+ assert.equal((await call('GET','/transactions',owner)).transactions.length,2);
+ assert.equal((await webhook({...payload,id:payload.id+3})).status,200);
+ events=(await call('GET',`/bank-connections/${id}/events`,owner)).events;const pending=events.find(e=>e.providerEventId===String(payload.id+3));
+ await call('DELETE',`/bank-connections/${id}`,owner);
+ await call('PATCH',`/bank-connections/${id}/events/${pending._id}`,owner,{action:'import',category:String(income._id),confirmExternal:true},409);
+ assert.equal((await webhook({...payload,id:payload.id+4})).status,404);
+ await call('DELETE','/users/me',owner,{confirmation:'XÓA',currentPassword:testPassword});
+ assert.equal(await BankConnection.countDocuments({user:ids[0]}),0);assert.equal(await BankEvent.countDocuments({user:ids[0]}),0);assert.equal(await Transaction.countDocuments({user:ids[0]}),0);
+ console.log('PASS isolated HTTP/MongoDB: HMAC raw body, timestamp, concurrent idempotency, owner isolation, in/out, import, dashboard, internal transfer, disconnect');
+} finally {
+ if(mongoose.connection.readyState===1){await Transaction.deleteMany({user:{$in:ids}});await Budget.deleteMany({userId:{$in:ids}});await BankEvent.deleteMany({user:{$in:ids}});await BankConnection.deleteMany({user:{$in:ids}});await Category.deleteMany({user:{$in:ids}});await AccountSettings.deleteMany({user:{$in:ids}});await Notification.deleteMany({user:{$in:ids}});await User.deleteMany({_id:{$in:ids}});}
+ if(server)await new Promise(resolve=>server.close(resolve));await mongoose.disconnect();
+}

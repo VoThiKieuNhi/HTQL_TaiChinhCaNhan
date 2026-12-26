@@ -1,0 +1,19 @@
+{
+  "testedAt": "2026-09-25T15:50:25.227Z",
+  "status": "passed",
+  "mongoVerified": true,
+  "browser": true,
+  "checks": [
+    "JWT login/profile, unauthenticated and admin access guards",
+    "Category Create/Read/Update/Delete persisted in MongoDB; ownership enforced",
+    "Requested workflow: 5,000,000 income / 100,000 expense / 4,900,000 balance; charts and 2 recent transactions",
+    "Transaction CRUD update/read, type/category/date filters, linked-category guards, cross-user isolation",
+    "Budget create/update, near-limit and over-limit totals, validation and ownership",
+    "FinancialGoal full CRUD in MongoDB, auto-completion/reopen, validation and owner isolation",
+    "Vietnam month boundary, monthly balance and transaction DELETE verified",
+    "Profile update persisted; existing auth contracts preserved",
+    "Password change and login with updated credentials",
+    "Admin login/users/dashboard/delete and cleanup of Transactions, Categories, Budgets, FinancialGoals",
+    "Real browser login, route navigation, transaction/goal CRUD, responsive and Network checks"
+  ]
+}

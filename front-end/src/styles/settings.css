@@ -1,0 +1,21 @@
+.dashboard-shell:has(.settings-page) { background: #f7faff; }
+.settings-page { min-width: 0; }
+.settings-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start; }
+.settings-page .settings-card { background: white; border: 1px solid #e8eff9; border-radius: 20px; padding: 26px; box-shadow: 0 5px 25px #42679e07; min-width: 0; }
+.settings-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 18px; }
+.settings-heading > span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #eaf2ff; color: #377de0; flex-shrink: 0; }
+.settings-heading h2 { font-size: 19px; font-weight: 700; }
+.settings-card.green .settings-heading > span { background: #e5f8ef; color: #1aa275; }
+.settings-card.purple .settings-heading > span { background: #f1eaff; color: #9565da; }
+.settings-card.rose .settings-heading > span { background: #ffeaf0; color: #e76787; }
+.settings-card p { font-size: 14px; line-height: 1.7; color: #677b98; margin: 14px 0; overflow-wrap: anywhere; }
+.settings-card small { display: block; color: #7c8ca3; font-size: 12px; line-height: 1.7; margin-top: 12px; }
+.settings-details { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; font-size: 13px; margin: 24px 0; }
+.settings-details dt { color: #7789a3; }.settings-details dd { text-align: right; overflow-wrap: anywhere; }
+.settings-money { border-radius: 12px; padding: 12px 18px; background: #f3faf7; }.settings-money small { margin: 0; }.settings-money strong { display: block; font-size: 24px; margin-top: 5px; }
+.settings-preview { background: #f5f8fe; border: 1px solid #e8eff9; border-radius: 14px; padding: 16px; margin-top: 20px; }.settings-preview > div { width: 40%; height: 10px; background: #c7dcff; border-radius: 5px; }.settings-preview section { display: flex; gap: 12px; margin-top: 16px; }.settings-preview span { height: 44px; background: white; border-radius: 8px; flex: 1; border: 1px solid #e5edfa; }.settings-preview p { margin-bottom: 0; font-size: 12px; }
+.settings-password { display: grid; gap: 14px; }.settings-password small { margin: 0; }
+.settings-page label { color: #324766; }.settings-page input { background: white; color: #324766; border-color: #dfe7f2; }
+.settings-page button:disabled { opacity: .5; cursor: not-allowed; }.settings-page button[aria-pressed=true] { background: #edf4ff; border-color: #98bff8; color: #2775de; }
+@media(max-width: 900px) { .settings-grid { grid-template-columns: minmax(0,1fr); } }
+@media(max-width: 600px) { .settings-page .settings-card { padding: 20px; } }

@@ -1,0 +1,38 @@
+{
+  "name": "personal-finance-management-api",
+  "version": "1.0.0",
+  "description": "Personal Finance Management System - REST API Backend",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed:admin": "node scripts/seedAdmin.js",
+    "verify:admin": "node scripts/verifyAdmin.mjs",
+    "docs:generate": "node scripts/generateApiDocs.mjs",
+    "test:api": "node scripts/verifyRestApi.mjs",
+    "test:settings": "node scripts/verifySettings.mjs",
+    "test:account": "node scripts/verifyAccountChanges.mjs",
+    "test:bank": "node scripts/verifyBankSandbox.mjs"
+  },
+  "keywords": [
+    "finance",
+    "express",
+    "mongodb",
+    "jwt"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "express-validator": "^7.2.1",
+    "google-auth-library": "^11.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.3",
+    "nodemailer": "^10.6.7",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

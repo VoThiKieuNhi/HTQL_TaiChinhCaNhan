@@ -1,0 +1,27 @@
+
+# Playwright
+node_modules/
+.npm-cache/
+.env
+.env.*
+!.env.example
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Generated UI test output and browser profiles
+**/test-artifacts/
+**/.tmp-dashboard/
+**/.tmp-finance/
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+*.log
+*.zip
+*.pem
+*.key

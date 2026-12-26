@@ -1,0 +1,19 @@
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, AreaChart, Area } from 'recharts';
+import { categoryVisual } from './categoryVisual';
+import { formatCurrency } from '../../utils/format';
+
+const shortMoney = (value) => value >= 1e6 ? `${Number((value / 1e6).toFixed(1))}M` : value >= 1e3 ? `${Math.round(value / 1e3)}k` : value;
+const tooltip = { formatter: (value) => formatCurrency(value), contentStyle: { borderRadius: 12, borderColor: '#e7edf6', fontSize: 12 } };
+
+export function BudgetDonut({ data, total }) {
+  return <>{data.length ? <><div className="manage-donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data} dataKey="amount" nameKey="name" innerRadius="62%" outerRadius="94%" paddingAngle={1} isAnimationActive={false}>{data.map((item) => <Cell key={item.id} fill={categoryVisual(item.name).color} />)}</Pie><Tooltip {...tooltip} /></PieChart></ResponsiveContainer><div className="manage-donut-center"><span>Tổng đã chi</span><strong>{formatCurrency(total)}</strong></div></div><div className="manage-chart-legend">{data.map((item) => <div key={item.id}><i style={{ background: categoryVisual(item.name).color }} /><span>{item.name}</span><b>{formatCurrency(item.amount)}</b><small>{Math.round(item.amount / total * 100)}%</small></div>)}</div></> : <div className="manage-empty manage-chart-empty">Chưa có chi tiêu thuộc ngân sách trong tháng này.</div>}</>;
+}
+
+export function BudgetComparison({ budgets }) {
+  const data = budgets.map((item) => ({ name: item.categoryId ? item.categoryName : 'Tổng tháng', budget: item.amountLimit, spent: item.totalSpent }));
+  return data.length ? <div className="manage-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={data} margin={{ top: 8, right: 4, left: -22, bottom: 8 }}><CartesianGrid stroke="#eff2f7" vertical={false} /><XAxis dataKey="name" tick={{ fontSize: 10, fill: '#65718a' }} tickLine={false} axisLine={{ stroke: '#e3e9f2' }} /><YAxis tickFormatter={shortMoney} tick={{ fontSize: 10, fill: '#65718a' }} tickLine={false} axisLine={false} /><Tooltip {...tooltip} /><Legend verticalAlign="top" wrapperStyle={{ fontSize: 11, paddingBottom: 16 }} /><Bar dataKey="budget" name="Ngân sách" fill="#369cf5" radius={[4, 4, 0, 0]} isAnimationActive={false} /><Bar dataKey="spent" name="Đã chi" fill="#ff6484" radius={[4, 4, 0, 0]} isAnimationActive={false} /></BarChart></ResponsiveContainer></div> : <div className="manage-empty manage-chart-empty">Tạo ngân sách để so sánh với chi tiêu.</div>;
+}
+
+export function BudgetTrend({ data, hasTransactions }) {
+  return hasTransactions ? <><div className="manage-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data} margin={{ top: 8, right: 10, left: -22, bottom: 8 }}><defs><linearGradient id="budget-expense-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff6484" stopOpacity={0.22} /><stop offset="100%" stopColor="#ff6484" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid stroke="#eff2f7" /><XAxis dataKey="name" tick={{ fontSize: 10, fill: '#65718a' }} tickLine={false} axisLine={false} /><YAxis tickFormatter={shortMoney} tick={{ fontSize: 10, fill: '#65718a' }} tickLine={false} axisLine={false} /><Tooltip {...tooltip} /><Legend verticalAlign="top" wrapperStyle={{ fontSize: 11, paddingBottom: 16 }} /><Area type="stepAfter" dataKey="budget" name="Hạn mức tháng" stroke="#329afa" strokeDasharray="5 4" fill="transparent" isAnimationActive={false} /><Area type="monotone" dataKey="spent" name="Đã chi lũy kế" stroke="#ff6484" fill="url(#budget-expense-fill)" dot={{ r: 3 }} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div></> : <div className="manage-empty manage-chart-empty">Chưa có giao dịch để hiển thị xu hướng.</div>;
+}

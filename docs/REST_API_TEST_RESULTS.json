@@ -1,0 +1,466 @@
+{
+  "status": "PASS",
+  "time": "2026-12-26T07:27:07.541Z",
+  "mode": "Real HTTP + MongoDB; temporary test users; no real account mutations",
+  "checks": [
+    "Health, Swagger HTML/assets/JSON, route parity, Postman structure, CORS",
+    "JWT real signing/profile, ordinary login, Admin authorization, Google invalid input",
+    "Category/transaction CRUD, validation, filters, invalid/nonexistent IDs and user isolation",
+    "Budget upsert/spent/isolation; goal CRUD/add-funds/history/undo/conflict/completion",
+    "Statistics and Dashboard match MongoDB, safe deletes and linked-category guard",
+    "Admin read/update/lock/unlock/delete only dedicated fixture users; self-delete denied",
+    "Cleanup verified by preallocated fixture owner IDs"
+  ],
+  "requestCount": 89,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/auth/profile",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/transactions",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/budgets",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/goals",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/statistics/monthly",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/statistics/categories",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "path": "/auth/google",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/admin/users",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/auth/profile",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/auth/profile",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/auth/profile",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/auth/profile",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/categories/6b2f6c49300cd6ecc4134b61",
+      "status": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/categories/6b2f6c49300cd6ecc4134b61",
+      "status": 404
+    },
+    {
+      "method": "PUT",
+      "path": "/categories/6b2f6c49300cd6ecc4134b61",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/transactions",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/6b2f6c49300cd6ecc4134b79",
+      "status": 404
+    },
+    {
+      "method": "PUT",
+      "path": "/transactions/6b2f6c49300cd6ecc4134b79",
+      "status": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/transactions/6b2f6c49300cd6ecc4134b79",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "path": "/transactions",
+      "status": 404
+    },
+    {
+      "method": "PUT",
+      "path": "/transactions/6b2f6c49300cd6ecc4134b79",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/6b2f6c49300cd6ecc4134b79",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/transactions",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "path": "/transactions",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "path": "/goals",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/bad-id",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "path": "/goals/bad-id",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users/bad-id",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/6b2f6c4a300cd6ecc4134bad",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bad",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users/6b2f6c4a300cd6ecc4134bad",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "path": "/budgets",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/budgets",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/budgets",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/budgets",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/budgets",
+      "status": 400
+    },
+    {
+      "method": "PUT",
+      "path": "/budgets/6b2f6c4a63bec7f1798340e9",
+      "status": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/budgets/6b2f6c4a63bec7f1798340e9",
+      "status": 404
+    },
+    {
+      "method": "PUT",
+      "path": "/budgets/6b2f6c4a63bec7f1798340e9",
+      "status": 400
+    },
+    {
+      "method": "PUT",
+      "path": "/budgets/6b2f6c4a63bec7f1798340e9",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/goals",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee",
+      "status": 404
+    },
+    {
+      "method": "PUT",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee",
+      "status": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee",
+      "status": 404
+    },
+    {
+      "method": "PATCH",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee/add-funds",
+      "status": 404
+    },
+    {
+      "method": "PUT",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee/add-funds",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee/undo-last-fund",
+      "status": 409
+    },
+    {
+      "method": "PATCH",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee/undo-last-fund",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee/add-funds",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/goals",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/goals/6b2f6c4a300cd6ecc4134bee",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/statistics/monthly",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/statistics/categories",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/statistics/monthly",
+      "status": 400
+    },
+    {
+      "method": "DELETE",
+      "path": "/transactions/6b2f6c49300cd6ecc4134b79",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/categories/6b2f6c49300cd6ecc4134b61",
+      "status": 400
+    },
+    {
+      "method": "DELETE",
+      "path": "/budgets/6b2f6c4a63bec7f1798340e9",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/budgets/6b2f6c4a63bec7f1798340e9",
+      "status": 404
+    },
+    {
+      "method": "DELETE",
+      "path": "/categories/6b2f6c49300cd6ecc4134b61",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "status": 201
+    },
+    {
+      "method": "DELETE",
+      "path": "/categories/6b2f6c4b300cd6ecc4134c82",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/admin/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users/6b2f6c47300cd6ecc4134b37",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/admin/users/6b2f6c47300cd6ecc4134b37",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/users/6b2f6c47300cd6ecc4134b37/status",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/auth/profile",
+      "status": 403
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/users/6b2f6c47300cd6ecc4134b37/status",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/admin/users/6b2f6c47300cd6ecc4134b37",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/admin/users/6b2f6c47300cd6ecc4134b3e",
+      "status": 400
+    }
+  ],
+  "limitations": [
+    "Google successful login requires real GIS credential; invalid input tested here.",
+    "Postman collection structurally checked; desktop Postman execution not automated."
+  ]
+}

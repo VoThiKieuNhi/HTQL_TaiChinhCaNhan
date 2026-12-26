@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Ví Của Tôi</title>
+  <rect width="64" height="64" rx="14" fill="#12335d"/>
+  <path d="M13 43C1 54 24 61 48 51" fill="none" stroke="#83d9f5" stroke-width="4" stroke-linecap="round"/>
+  <path d="m22 21 19-12q4-2 6 2l6 13" fill="#8cd9f5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M17 20h-1q-5 0-5 6v23q0 6 7 6l33-6q4-1 4-6V23q0-5-5-4l-33 6q-6 1-6 5" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m16 30 33-6" stroke="#12335d" stroke-width="2" stroke-linecap="round"/>
+  <path d="M22 47v-6m9 5V36m9 8V31" fill="none" stroke="#12335d" stroke-width="5"/>
+  <path d="m51 31-6 1a7 7 0 0 0 0 14l10-2V31Z" fill="#fff" stroke="#12335d" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="47" cy="39" r="2.5" fill="#12335d"/>
+</svg>
