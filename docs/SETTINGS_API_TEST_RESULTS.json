@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T08:43:10.920Z",
+  "at": "2026-12-27T15:11:44.038Z",
   "realHttpAndMongo": true,
   "checks": [
     "Settings defaults, strict validation, persistence after login, account isolation",
